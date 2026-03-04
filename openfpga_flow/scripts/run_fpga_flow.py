@@ -1019,15 +1019,15 @@ def run_command(taskname, logfile, command, exit_if_fail=True):
             process = subprocess.run(
                 command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=False
             )
-            output.write(process.stdout.decode("cp1252"))
-            output.write(process.stderr.decode("cp1252"))
+            output.write(process.stdout.decode("utf-8", errors="ignore"))
+            filter_openfpga_output(process.stdout.decode("utf-8", errors="ignore"))
             output.write(str(process.returncode))
             if "openfpgashell" in logfile:
-                filter_openfpga_output(process.stdout.decode("cp1252"))
+                filter_openfpga_output(process.stdout.decode("utf-8", errors="ignore"))
             if process.returncode:
                 logger.error("%s run failed with returncode %d" % (taskname, process.returncode))
                 logger.error("command %s" % " ".join(command))
-                filter_failed_process_output(process.stderr.decode("cp1252"))
+                filter_failed_process_output(process.stderr.decode("utf-8", errors="ignore"))
                 if exit_if_fail:
                     clean_up_and_exit("Failed to run %s task" % taskname)
         except Exception:
@@ -1036,7 +1036,7 @@ def run_command(taskname, logfile, command, exit_if_fail=True):
             if exit_if_fail:
                 clean_up_and_exit("Failed to run %s task" % taskname)
     logger.info("%s is written in file %s" % (taskname, logfile))
-    return process.stdout.decode("cp1252")
+    return process.stdout.decode("utf-8", errors="ignore")
 
 
 def filter_openfpga_output(vpr_output):
